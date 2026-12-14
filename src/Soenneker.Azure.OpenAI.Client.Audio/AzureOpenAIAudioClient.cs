@@ -31,7 +31,8 @@ public sealed class AzureOpenAIAudioClient : IAzureOpenAIAudioClient
         _logger = logger;
         _configuration = configuration;
         _azureOpenAiClientUtil = azureOpenAiClientUtil;
-        _client = new AsyncSingleton<AudioClient>(CreateClient);
+        _client = new AsyncSingleton<AudioClient>(this,
+            static (state, token) => ((AzureOpenAIAudioClient)state).CreateClient(token));
     }
 
     private async ValueTask<AudioClient> CreateClient(CancellationToken ct)
