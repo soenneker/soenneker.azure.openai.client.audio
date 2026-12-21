@@ -39,7 +39,7 @@ public sealed class AzureOpenAIAudioClient : IAzureOpenAIAudioClient
     {
         AzureOpenAIClient azureClient = await _azureOpenAiClientUtil.Get(ct).NoSync();
 
-        string? deployment = _configuration.GetValue<string?>("Azure:OpenAI:Audio:Deployment");
+        string? deployment = Volatile.Read(ref _deployment) ?? _configuration["Azure:OpenAI:Audio:Deployment"];
 
         lock (_optionsLock)
         {
