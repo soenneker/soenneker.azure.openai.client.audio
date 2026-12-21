@@ -17,11 +17,11 @@ namespace Soenneker.Azure.OpenAI.Client.Audio;
 /// <inheritdoc cref="IAzureOpenAIAudioClient"/>
 public sealed class AzureOpenAIAudioClient : IAzureOpenAIAudioClient
 {
+    // This private wrapper also serializes option changes with client creation.
     private readonly AsyncSingleton<AudioClient> _client;
     private readonly ILogger<AudioClient> _logger;
     private readonly IConfiguration _configuration;
     private readonly IAzureOpenAIClientUtil _azureOpenAiClientUtil;
-    private readonly object _optionsLock = new();
 
     private string? _deployment;
     private bool _clientCreated;
@@ -41,7 +41,7 @@ public sealed class AzureOpenAIAudioClient : IAzureOpenAIAudioClient
 
         string? deployment = Volatile.Read(ref _deployment) ?? _configuration["Azure:OpenAI:Audio:Deployment"];
 
-        lock (_optionsLock)
+        lock (_client)
         {
             if (!string.IsNullOrEmpty(_deployment))
                 deployment = _deployment;
@@ -61,7 +61,7 @@ public sealed class AzureOpenAIAudioClient : IAzureOpenAIAudioClient
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(deployment);
 
-        lock (_optionsLock)
+        lock (_client)
         {
             if (_clientCreated)
                 throw new InvalidOperationException("The deployment must be set before the Azure OpenAI audio client is created.");
